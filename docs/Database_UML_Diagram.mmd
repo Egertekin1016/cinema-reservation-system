@@ -1,0 +1,103 @@
+classDiagram
+    direction LR
+
+    class Roles {
+        +BIGINT role_id PK
+        +VARCHAR role_name UK
+    }
+    class AppUsers {
+        +BIGINT user_id PK
+        +VARCHAR full_name
+        +VARCHAR email UK
+        +VARCHAR password_hash
+        +BIGINT role_id FK
+        +BOOLEAN is_active
+        +TIMESTAMPTZ created_at
+    }
+    class Genres {
+        +BIGINT genre_id PK
+        +VARCHAR genre_name UK
+    }
+    class Films {
+        +BIGINT film_id PK
+        +VARCHAR title
+        +TEXT synopsis
+        +SMALLINT duration_minutes
+        +VARCHAR age_rating
+        +DATE release_date
+        +BOOLEAN is_active
+        +TEXT poster_path
+    }
+    class FilmGenres {
+        +BIGINT film_id PK, FK
+        +BIGINT genre_id PK, FK
+    }
+    class CustomerFavorites {
+        +BIGINT user_id PK, FK
+        +BIGINT film_id PK, FK
+        +TIMESTAMPTZ created_at
+    }
+    class Cinemas {
+        +BIGINT cinema_id PK
+        +VARCHAR cinema_name
+        +VARCHAR address
+        +VARCHAR city
+        +VARCHAR phone
+    }
+    class Auditoriums {
+        +BIGINT auditorium_id PK
+        +BIGINT cinema_id FK
+        +VARCHAR auditorium_name
+    }
+    class Seats {
+        +BIGINT seat_id PK
+        +BIGINT auditorium_id FK
+        +VARCHAR row_label
+        +SMALLINT seat_number
+        +BOOLEAN is_accessible
+    }
+    class Screenings {
+        +BIGINT screening_id PK
+        +BIGINT film_id FK
+        +BIGINT auditorium_id FK
+        +TIMESTAMPTZ starts_at
+        +NUMERIC ticket_price
+        +VARCHAR status
+    }
+    class Reservations {
+        +BIGINT reservation_id PK
+        +BIGINT user_id FK
+        +BIGINT screening_id FK
+        +NUMERIC unit_ticket_price
+        +SMALLINT discount_percent
+        +VARCHAR status
+        +TIMESTAMPTZ created_at
+        +TIMESTAMPTZ cancelled_at
+    }
+    class ReservationSeats {
+        +BIGINT reservation_id PK, FK
+        +BIGINT seat_id PK, FK
+    }
+    class SeatClaims {
+        +BIGINT screening_id PK, FK
+        +BIGINT seat_id PK, FK
+        +BIGINT reservation_id FK
+        +TIMESTAMPTZ claimed_at
+    }
+
+    Roles "1" --> "0..*" AppUsers : assigns role
+    Films "1" --> "0..*" FilmGenres : classified through
+    Genres "1" --> "0..*" FilmGenres : included through
+    AppUsers "1" --> "0..*" CustomerFavorites : saves
+    Films "1" --> "0..*" CustomerFavorites : favorited by
+    Cinemas "1" *-- "0..*" Auditoriums : contains
+    Auditoriums "1" *-- "0..*" Seats : contains
+    Films "1" --> "0..*" Screenings : shown in
+    Auditoriums "1" --> "0..*" Screenings : hosts
+    AppUsers "1" --> "0..*" Reservations : creates
+    Screenings "1" --> "0..*" Reservations : receives
+    Reservations "1" *-- "1..*" ReservationSeats : has
+    Seats "1" --> "0..*" ReservationSeats : selected in
+    Screenings "1" --> "0..*" SeatClaims : locks seats
+    Seats "1" --> "0..*" SeatClaims : claimed for
+    Reservations "1" --> "0..*" SeatClaims : owns

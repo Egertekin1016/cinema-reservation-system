@@ -59,6 +59,7 @@ Güncel Mermaid diyagramları `docs/` klasöründedir:
 
 - `ER_Diagram.mmd`: ilişkisel veritabanı ER diyagramı
 - `UML_Class_Diagram.mmd`: uygulama sınıfları ve katman ilişkileri
+- `Database_UML_Diagram.mmd`: veritabanı tablolarını UML sınıflarıyla gösteren diyagram
 - `Reservation_Sequence_Diagram.mmd`: koltuk seçimi ve rezervasyon akışı
 - `Role_Navigation_Diagram.mmd`: kullanıcı rollerine göre ekran ve işlem akışı
 
