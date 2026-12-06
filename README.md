@@ -55,4 +55,11 @@ E-posta ayarları yoksa rezervasyon yine tamamlanır; uygulama gönderim durumun
 
 ## Diyagramlar
 
-ER ve UML diyagramlarının güncel sürümleri proje raporuyla birlikte `docs/` klasörüne eklenecektir.
+Güncel Mermaid diyagramları `docs/` klasöründedir:
+
+- `ER_Diagram.mmd`: ilişkisel veritabanı ER diyagramı
+- `UML_Class_Diagram.mmd`: uygulama sınıfları ve katman ilişkileri
+- `Reservation_Sequence_Diagram.mmd`: koltuk seçimi ve rezervasyon akışı
+- `Role_Navigation_Diagram.mmd`: kullanıcı rollerine göre ekran ve işlem akışı
+
+Dosyalar Mermaid destekleyen bir önizleyicide açılabilir; rapora konulurken ER/UML diyagramlarının görsel çıktısını kullanın.

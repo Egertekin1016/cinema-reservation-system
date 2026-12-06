@@ -1,0 +1,101 @@
+erDiagram
+    ROLES {
+        bigint role_id PK
+        varchar role_name UK
+    }
+    APP_USERS {
+        bigint user_id PK
+        varchar full_name
+        varchar email UK
+        varchar password_hash
+        bigint role_id FK
+        boolean is_active
+        timestamptz created_at
+    }
+    GENRES {
+        bigint genre_id PK
+        varchar genre_name UK
+    }
+    FILMS {
+        bigint film_id PK
+        varchar title
+        text synopsis
+        smallint duration_minutes
+        varchar age_rating
+        date release_date
+        boolean is_active
+        text poster_path
+    }
+    FILM_GENRES {
+        bigint film_id PK, FK
+        bigint genre_id PK, FK
+    }
+    CUSTOMER_FAVORITES {
+        bigint user_id PK, FK
+        bigint film_id PK, FK
+        timestamptz created_at
+    }
+    CINEMAS {
+        bigint cinema_id PK
+        varchar cinema_name
+        varchar address
+        varchar city
+        varchar phone
+    }
+    AUDITORIUMS {
+        bigint auditorium_id PK
+        bigint cinema_id FK
+        varchar auditorium_name
+    }
+    SEATS {
+        bigint seat_id PK
+        bigint auditorium_id FK
+        varchar row_label
+        smallint seat_number
+        boolean is_accessible
+    }
+    SCREENINGS {
+        bigint screening_id PK
+        bigint film_id FK
+        bigint auditorium_id FK
+        timestamptz starts_at
+        numeric ticket_price
+        varchar status
+    }
+    RESERVATIONS {
+        bigint reservation_id PK
+        bigint user_id FK
+        bigint screening_id FK
+        numeric unit_ticket_price
+        smallint discount_percent
+        varchar status
+        timestamptz created_at
+        timestamptz cancelled_at
+    }
+    RESERVATION_SEATS {
+        bigint reservation_id PK, FK
+        bigint seat_id PK, FK
+    }
+    SEAT_CLAIMS {
+        bigint screening_id PK, FK
+        bigint seat_id PK, FK
+        bigint reservation_id FK
+        timestamptz claimed_at
+    }
+
+    ROLES ||--o{ APP_USERS : assigns
+    APP_USERS ||--o{ CUSTOMER_FAVORITES : saves
+    FILMS ||--o{ CUSTOMER_FAVORITES : is_favorited
+    FILMS ||--o{ FILM_GENRES : classified_by
+    GENRES ||--o{ FILM_GENRES : classifies
+    CINEMAS ||--o{ AUDITORIUMS : contains
+    AUDITORIUMS ||--o{ SEATS : has
+    AUDITORIUMS ||--o{ SCREENINGS : hosts
+    FILMS ||--o{ SCREENINGS : scheduled_for
+    APP_USERS ||--o{ RESERVATIONS : creates
+    SCREENINGS ||--o{ RESERVATIONS : receives
+    RESERVATIONS ||--o{ RESERVATION_SEATS : includes
+    SEATS ||--o{ RESERVATION_SEATS : selected_in
+    SCREENINGS ||--o{ SEAT_CLAIMS : locks
+    SEATS ||--o{ SEAT_CLAIMS : claimed_for
+    RESERVATIONS ||--o{ SEAT_CLAIMS : owns

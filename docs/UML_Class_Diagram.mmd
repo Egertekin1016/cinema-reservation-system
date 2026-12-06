@@ -1,0 +1,121 @@
+classDiagram
+    direction LR
+
+    class MainApp
+    class LoginView
+    class RegistrationView
+    class DashboardView
+    class FilmCatalogView
+    class FilmDetailView
+    class FilmView
+    class GenreView
+    class CinemaView
+    class ScreeningView
+    class SeatSelectionView
+    class SeatMapView
+    class ReservationView
+    class ReservationConfirmationView
+    class UserView
+    class ReportView
+
+    class AuthService {
+        +login(email, password) Optional~AppUser~
+        +register(fullName, email, password) AppUser
+    }
+    class ReservationService {
+        +findSeatMap(screeningId) List~SeatMapSeat~
+        +findAvailableSeats(screeningId) List~SeatOption~
+        +reserveSeats(userId, screeningId, seatIds) long
+        +findReservations(userId, includeAll) List~ReservationSummary~
+        +cancelReservation(reservationId, userId, canCancelAny) void
+    }
+    class TicketPricing {
+        +isWednesday(startsAt) boolean
+        +discountedPrice(basePrice, startsAt) BigDecimal
+    }
+    class ReservationEmailService {
+        +sendTicket(user, screening, reservationId, seatLabels, total) String
+    }
+    class DatabaseConnection {
+        +getConnection() Connection
+    }
+
+    class FilmRepository {
+        +findAll() List~Film~
+        +searchByTitle(text) List~Film~
+        +insert(film) void
+        +update(film) void
+        +deleteById(id) void
+    }
+    class GenreRepository
+    class CinemaRepository
+    class ScreeningRepository {
+        +findUpcoming() List~Screening~
+        +findUpcomingByFilm(filmId) List~Screening~
+        +searchUpcoming(text) List~Screening~
+    }
+    class FavoriteRepository
+    class ReportRepository
+
+    class AppUser {
+        +long userId
+        +String fullName
+        +String email
+        +String roleName
+    }
+    class Film
+    class Genre
+    class Cinema
+    class Screening
+    class SeatMapSeat
+    class SeatOption
+    class ReservationSummary
+
+    MainApp --> LoginView : starts
+    LoginView --> AuthService : authenticates
+    LoginView --> RegistrationView : opens
+    LoginView --> DashboardView : ADMIN or STAFF
+    LoginView --> FilmCatalogView : CUSTOMER
+    RegistrationView --> AuthService : creates customer
+    RegistrationView --> FilmCatalogView : opens after signup
+    DashboardView --> FilmView : film management
+    DashboardView --> GenreView : genre management
+    DashboardView --> CinemaView : cinema management
+    DashboardView --> ScreeningView : screenings
+    DashboardView --> UserView : admin user management
+    DashboardView --> ReservationView : reservations
+    DashboardView --> ReportView : reports
+    FilmCatalogView --> FilmRepository : loads films
+    FilmCatalogView --> FavoriteRepository : loads favorites
+    FilmCatalogView --> FilmDetailView : opens film details
+    FilmDetailView --> FavoriteRepository : updates favorite
+    FilmDetailView --> ScreeningView : selects film screenings
+    FilmView --> FilmRepository : CRUD
+    GenreView --> GenreRepository : CRUD
+    CinemaView --> CinemaRepository : CRUD
+    ScreeningView --> ScreeningRepository : queries screenings
+    ScreeningView --> SeatSelectionView : selects a screening
+    SeatSelectionView --> SeatMapView : displays seats
+    SeatSelectionView --> ReservationService : reserves seats
+    SeatSelectionView --> ReservationConfirmationView : shows result
+    ReservationView --> ReservationService : lists or cancels
+    ReservationConfirmationView --> ReservationEmailService : emails ticket
+    ReportView --> ReportRepository : loads reports
+
+    AuthService --> DatabaseConnection : JDBC
+    FilmRepository --> DatabaseConnection : JDBC
+    GenreRepository --> DatabaseConnection : JDBC
+    CinemaRepository --> DatabaseConnection : JDBC
+    ScreeningRepository --> DatabaseConnection : JDBC
+    FavoriteRepository --> DatabaseConnection : JDBC
+    ReportRepository --> DatabaseConnection : JDBC
+    ReservationService --> DatabaseConnection : JDBC
+    ReservationService ..> TicketPricing : Wednesday discount
+    ReservationService ..> AppUser : reservation owner
+    FilmRepository ..> Film : maps rows
+    GenreRepository ..> Genre : maps rows
+    CinemaRepository ..> Cinema : maps rows
+    ScreeningRepository ..> Screening : maps rows
+    ReservationService ..> SeatMapSeat : returns seat map
+    ReservationService ..> SeatOption : returns available seats
+    ReservationService ..> ReservationSummary : returns reservation list

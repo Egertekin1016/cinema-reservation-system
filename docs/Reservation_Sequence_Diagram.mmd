@@ -1,0 +1,38 @@
+sequenceDiagram
+    actor Customer as Müşteri
+    participant Catalog as FilmCatalogView
+    participant Schedule as ScreeningView
+    participant SeatUI as SeatSelectionView
+    participant Service as ReservationService
+    participant DB as PostgreSQL
+    participant Mail as ReservationEmailService
+    participant Confirm as ReservationConfirmationView
+
+    Customer->>Catalog: Film seçer
+    Catalog->>Schedule: Seansları açar
+    Schedule->>DB: Film/sinema/tarih için yaklaşan seansları sorgula
+    DB-->>Schedule: Uygun seans listesi
+    Customer->>Schedule: Seans seçer
+    Schedule->>SeatUI: Koltuk ekranını açar
+    SeatUI->>Service: findSeatMap(screeningId)
+    Service->>DB: Koltukları ve seat_claims kayıtlarını sorgula
+    DB-->>Service: Boş/dolu koltuklar
+    Service-->>SeatUI: SeatMapSeat listesi
+    Customer->>SeatUI: Boş koltukları seçip onaylar
+    SeatUI->>Service: reserveSeats(userId, screeningId, seatIds)
+    Service->>DB: CALL reserve_seats(...)
+    DB->>DB: Seansı, koltukları ve çakışmaları doğrula
+    DB->>DB: Çarşamba ise %20 indirimi hesapla
+    DB->>DB: reservations ve reservation_seats kayıtlarını ekle
+    DB->>DB: seat_claims ekle; trigger salon/seans uyumunu doğrular
+    alt Koltuk başka rezervasyonda alınmış
+        DB-->>Service: PRIMARY KEY çakışma hatası
+        Service-->>SeatUI: Koltuk artık uygun değil mesajı
+    else Rezervasyon başarılı
+        DB-->>Service: reservation_id
+        Service-->>SeatUI: Rezervasyon numarası
+        SeatUI->>Mail: Bilet e-postasını gönder
+        Mail-->>SeatUI: Gönderim durumu
+        SeatUI->>Confirm: Film, salon, koltuk ve fiyat özetini göster
+        Confirm-->>Customer: Rezervasyon onayı
+    end

@@ -1,0 +1,32 @@
+flowchart TD
+    App[Uygulama açılır] --> Login[Giriş ekranı]
+    Login --> Auth{E-posta ve parola doğrulandı mı?}
+    Auth -- Hayır --> Login
+    Auth -- Evet --> Role{Kullanıcı rolü}
+
+    Role -- ADMIN --> Admin[Kontrol paneli]
+    Admin --> Film[Film yönetimi]
+    Admin --> Genre[Tür yönetimi]
+    Admin --> Cinema[Sinema yönetimi]
+    Admin --> Screenings[Seanslar]
+    Admin --> Users[Kullanıcı yönetimi]
+    Admin --> Reports[Raporlar]
+    Admin --> AllReservations[Tüm rezervasyonlar]
+
+    Role -- STAFF --> Staff[Kontrol paneli]
+    Staff --> Film
+    Staff --> Genre
+    Staff --> Cinema
+    Staff --> Screenings
+    Staff --> Reports
+    Staff --> AllReservations
+
+    Role -- CUSTOMER --> Catalog[Film kataloğu]
+    Login --> Register[Yeni müşteri kaydı]
+    Register --> Catalog
+    Catalog --> Details[Film ayrıntısı ve favoriler]
+    Details --> Screenings
+    Screenings --> Seats[Koltuk seçimi]
+    Seats --> Booking[Rezervasyon ve bilet e-postası]
+    Catalog --> MyReservations[Müşteri rezervasyonları]
+    Booking --> MyReservations
